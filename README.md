@@ -159,7 +159,7 @@ Open `main.ipynb` and run all cells. The last cell sends sample questions and pr
 
 ## What I learned and would improve
 
-- **Plan for a model not being available.** An early version routed questions to very large models (Llama 3 70B, Gemma 3 27B), and a summary question came back with no answer. The current version uses 7–8B models, gives every route a backup model, and checks whether Ollama's response succeeded before using it.
+- **Only call models that are installed.** My first version routed questions to Llama 3 70B and Gemma 3 27B, which were not installed locally, so it returned no answer. The current version keeps a list of installed 7–8B models, gives every route a backup, and checks whether Ollama's response succeeded.
 - **A prompt alone does not keep a model grounded.** Even when told to use only *exact* words from the context, models added general knowledge (see the example response). Next step: a check that the answer actually comes from the retrieved record.
 - **Response time on a laptop.** On a MacBook Air, answers took about 1.5 to 3 minutes, mostly from loading each 4 GB model and from long chat history in the prompt. Keeping one model loaded and sending less history would cut this down.
 - **Retrieval needs a minimum score.** The top record is always used, even when it barely matches. A score threshold would let the chatbot say "not in the knowledge base" instead.
