@@ -95,17 +95,21 @@ Save messages to MySQL ──► return answer, source record ID, model, respons
 
 ## Example response
 
+A real response from the notebook (answer shortened):
+
 ```json
 {
-  "query": "What was my first question?",
+  "query": "What is Python?",
   "status": "success",
-  "answer": "Your first question was \"What is Python?\" ...",
+  "answer": "Python is an interpreted, high-level, general-purpose programming language that's easy to learn. Created by Guido van Rossum and first released in 1991 ...",
   "chunk_used": "chunks_df_0_joined",
-  "model": "<model selected by routing>",
+  "model": "deepseek-coder:6.7b",
   "session_id": "127.0.0.1_lab01",
-  "time": "<seconds>"
+  "time": 194.04
 }
 ```
+
+This one response shows two of the limitations listed below. The retrieved record only says *"Python is a high-level programming language used for data science and web dev."*, yet the model added facts that are not in it (Guido van Rossum, 1991). And the question went to the code model because it contains the word "python".
 
 A blocked request returns `"status": "blocked"` with the matching rule as the reason. If the knowledge base is empty, it returns `"status": "fail"`.
 
@@ -156,7 +160,8 @@ Open `main.ipynb` and run all cells. The last cell sends sample questions and pr
 ## What I learned and would improve
 
 - **Plan for a model not being available.** An early version routed questions to very large models (Llama 3 70B, Gemma 3 27B), and a summary question came back with no answer. The current version uses 7–8B models, gives every route a backup model, and checks whether Ollama's response succeeded before using it.
-- **A prompt alone does not keep a model grounded.** Even when told to use only the context, models sometimes added general knowledge. Next step: a check that the answer actually comes from the retrieved record.
+- **A prompt alone does not keep a model grounded.** Even when told to use only *exact* words from the context, models added general knowledge (see the example response). Next step: a check that the answer actually comes from the retrieved record.
+- **Response time on a laptop.** On a MacBook Air, answers took about 1.5 to 3 minutes, mostly from loading each 4 GB model and from long chat history in the prompt. Keeping one model loaded and sending less history would cut this down.
 - **Retrieval needs a minimum score.** The top record is always used, even when it barely matches. A score threshold would let the chatbot say "not in the knowledge base" instead.
 - **Keyword routing is brittle.** Plain substring matching means a general question that mentions "Python" goes to the code model. Word-boundary matching or a small classifier would route more accurately.
 - **Model availability should be checked live.** The list of available models is hard-coded. Reading it from Ollama's API would avoid calling a model that isn't installed.
